@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 
-# Generated Electron builds and installers
+# Generated build output
 dist/
 release/
 out/

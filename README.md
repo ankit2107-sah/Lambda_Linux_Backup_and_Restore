@@ -1,55 +1,58 @@
-# Cat Pomodoro
+# Lambda Linux Backup and Restore
 
-A focus timer with a pixel cat. Set deep work and rest durations, name the task
-you are doing, and track focus time and completed sessions for each day.
+A menu-based Bash script for creating and managing compressed folder backups on
+Linux. It implements the backup-folder topic from the Network Applications
+presentation topics and uses Lambda's two-office business scenario.
 
-## Features
-- Custom deep work and rest durations
-- Task title required before each session starts
-- Start, pause, resume, skip, reset and stop
-- Sound and browser notification when a session ends
-- Daily history and totals, saved locally in your browser
-- Floating mini window (draggable, minimizable); pop-out window in Chrome/Edge
+## Requirements
 
-## Run locally
+- Linux with Bash, GNU `tar`, `find`, `sort`, and `mktemp`
+- A user account with read access to the folders being backed up and write
+  access to the backup and restore locations
 
-### Browser
-Open `index.html` directly, or use the Live Server extension in VS Code.
+## Run
 
-### Desktop app (Electron)
-Requires Node.js 22.12 or newer (https://nodejs.org).
-From the project folder, run:
-   ```
-   npm install
-   npm start
-   ```
-The app opens as a small frameless widget at the desktop's lower-right corner.
-Drag its header to move it, or use Expand to open the full app.
+From the project directory:
 
-### Build a Windows installer
-Requires Node.js 22.12 or newer (https://nodejs.org).
-From the project folder, run:
-   ```
-   npm install
-   npm run dist
-   ```
-The installer is generated in `dist/`. Build output is intentionally excluded from
-version control; build it locally when needed.
-
-## Notes
-- The Google Fonts used for the pixel look need an internet connection.
-  Without one, the app still works with a fallback font.
-- Your history is stored in the browser's local storage (or the Electron app's
-  local storage). Clearing site data or uninstalling removes it.
-
-## Project layout
+```bash
+bash backup-menu.sh
 ```
-cat-pomodoro-app/
-├── index.html   # the whole app (HTML, CSS and JavaScript)
-├── main.js      # Electron window and widget controls
-├── preload.js   # isolated desktop window bridge
-├── package.json # scripts and dependencies
-├── package-lock.json
-├── .gitignore   # excludes dependencies and generated build output
-└── README.md
+
+By default, the script creates and uses `~/Backup`. To choose another backup
+location, set `BACKUP_DIR` when starting it:
+
+```bash
+BACKUP_DIR="$HOME/LambdaBackups" bash backup-menu.sh
 ```
+
+## Menu
+
+1. **List backup files** - displays `.tar.gz` backups and their sizes.
+2. **Back up a folder** - asks for a folder and archive filename, then creates
+   a compressed `.tar.gz` archive.
+3. **Restore a backup** - selects an archive and destination. The script asks
+   before creating a missing destination folder.
+4. **Delete a backup file** - selects an archive and asks for confirmation.
+5. **Delete a folder** - lists folders directly inside the current directory
+   and asks for confirmation before permanently deleting the selected folder.
+6. **Exit** - closes the menu.
+
+Backups contain the selected folder at their top level. Restoring creates that
+folder inside the destination. If a folder with the same name already exists,
+the restore is stopped rather than overwriting existing data. The restore
+extracts to a temporary folder first and rejects archive paths that could
+escape the destination.
+
+## Lambda scenario
+
+Use the script to demonstrate how Lambda's Linux development team could keep
+compressed copies of project or configuration folders in a designated backup
+location, restore a copy when needed, and remove old backups. The default
+location is private to the current user; teams that need shared access should
+configure an approved shared backup location and its group permissions with
+their Linux administrator.
+
+Folder deletion is permanent and is limited to folders directly inside the
+directory from which the script was started. The backup directory and any
+folder containing it are excluded from that menu. Check the selected path
+before confirming deletion, and only restore archives from trusted sources.
